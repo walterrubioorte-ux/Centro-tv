@@ -1,0 +1,46 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'ar.oficina.centrotv'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'ar.oficina.centrotv'
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // Firma fija: permite instalar versiones nuevas encima sin perder las sesiones iniciadas
+    signingConfigs {
+        fija {
+            storeFile file('centro-tv.keystore')
+            storePassword 'centrotv123'
+            keyAlias 'centrotv'
+            keyPassword 'centrotv123'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.fija
+        }
+        debug {
+            signingConfig signingConfigs.fija
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
