@@ -1,0 +1,52 @@
+name: Compilar app Centro TV
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ordenar carpetas
+        run: |
+          mkdir -p app/src/main/java/ar/oficina/centrotv app/src/main/res/values app/src/main/res/drawable
+          mv "build (1).gradle" app/build.gradle
+          mv centro-tv.keystore app/
+          mv AndroidManifest.xml app/src/main/
+          mv *.java app/src/main/java/ar/oficina/centrotv/
+          mv strings.xml app/src/main/res/values/
+          mv icon.xml banner.xml app/src/main/res/drawable/
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Compilar APK
+        run: gradle assembleRelease --no-daemon
+
+      - name: Preparar archivo
+        run: cp app/build/outputs/apk/release/app-release.apk centro-tv.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: centro-tv-apk
+          path: centro-tv.apk
+
+      - name: Publicar para descargar desde el TV
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ultima
+          name: Centro TV
+          files: centro-tv.apk
+          make_latest: true
